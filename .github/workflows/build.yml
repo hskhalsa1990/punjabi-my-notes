@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '8'
+          java-version: '11'
       - name: Arrange flat files into Android folders
         run: |
           mkdir -p src/main/java
@@ -23,10 +23,19 @@ jobs:
             cp "$f" "$dir/${f#*__}"
           done
       - name: Build
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          wget -q https://services.gradle.org/distributions/gradle-5.1.1-bin.zip
-          unzip -q gradle-5.1.1-bin.zip -d "$HOME"
-          "$HOME/gradle-5.1.1/bin/gradle" assembleDebug --no-daemon
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/notes.keystore"
+            export KEYSTORE_FILE="$RUNNER_TEMP/notes.keystore"
+          fi
+          wget -q https://services.gradle.org/distributions/gradle-7.5.1-bin.zip
+          unzip -q gradle-7.5.1-bin.zip -d "$HOME"
+          "$HOME/gradle-7.5.1/bin/gradle" assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: MyNotes-APK
