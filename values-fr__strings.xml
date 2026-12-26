@@ -82,7 +82,6 @@
     <string name="no_reminders">Aucun rappel</string>
     <string name="change_time">Changer l’heure</string>
     <string name="cancel_reminder">Annuler le rappel</string>
-    <string name="new_note">+ Nouvelle note</string>
     <string name="delete_original">Photo enregistrée dans la note. Supprimer l’original du téléphone ? Action irréversible.</string>
     <string name="keep">Garder</string>
     <string name="delete_manually">Suppression impossible. Supprimez-la depuis la galerie.</string>

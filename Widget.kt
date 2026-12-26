@@ -19,7 +19,7 @@ class NotesWidget : AppWidgetProvider() {
             else pinned.joinToString("\n") { "📌 " + it.nodeName }
         val views = RemoteViews(context.packageName, R.layout.widget)
         views.setTextViewText(R.id.widgetNotes, if (text.isEmpty()) words.getString(R.string.app_name) else text)
-        views.setTextViewText(R.id.widgetAdd, words.getString(R.string.new_note))
+        views.setTextViewText(R.id.widgetAdd, "+ " + words.getString(R.string.new_note).removePrefix("+ "))
         views.setOnClickPendingIntent(R.id.widgetNotes,
             PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), 0))
         views.setOnClickPendingIntent(R.id.widgetAdd,

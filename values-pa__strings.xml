@@ -76,7 +76,6 @@
     <string name="no_reminders">ਕੋਈ ਰੀਮਾਈਂਡਰ ਨਹੀਂ</string>
     <string name="change_time">ਸਮਾਂ ਬਦਲੋ</string>
     <string name="cancel_reminder">ਰੀਮਾਈਂਡਰ ਰੱਦ ਕਰੋ</string>
-    <string name="new_note">+ ਨਵਾਂ ਨੋਟ</string>
     <string name="delete_original">ਫੋਟੋ ਨੋਟ ਵਿੱਚ save ਹੋ ਗਈ। ਫ਼ੋਨ ਵਿੱਚੋਂ original delete ਕਰੀਏ? ਇਹ ਵਾਪਸ ਨਹੀਂ ਆਵੇਗੀ।</string>
     <string name="keep">ਰੱਖੋ</string>
     <string name="delete_manually">Delete ਨਹੀਂ ਹੋ ਸਕੀ। Gallery ਵਿੱਚੋਂ ਆਪ delete ਕਰੋ।</string>

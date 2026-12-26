@@ -82,7 +82,6 @@
     <string name="no_reminders">No reminders</string>
     <string name="change_time">Change time</string>
     <string name="cancel_reminder">Cancel reminder</string>
-    <string name="new_note">+ New note</string>
     <string name="delete_original">Photo saved in the note. Delete the original from the phone? This cannot be undone.</string>
     <string name="keep">Keep</string>
     <string name="delete_manually">Could not delete. Delete it from Gallery yourself.</string>
