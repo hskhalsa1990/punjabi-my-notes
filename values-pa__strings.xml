@@ -1,0 +1,47 @@
+<resources>
+<string name="app_name">ਮੇਰੇ ਨੋਟ</string>
+<string name="add">ਸੇਵ ਕਰੋ</string>
+<string name="titlehint">ਸਿਰਲੇਖ ਲਿਖੋ</string>
+<string name="des">ਨੋਟ ਲਿਖੋ</string>
+<string name="empty_note">ਪਹਿਲਾਂ ਕੁਝ ਲਿਖੋ</string>
+<string name="saved">ਨੋਟ ਸੇਵ ਹੋ ਗਿਆ</string>
+<string name="save_failed">ਨੋਟ ਸੇਵ ਨਹੀਂ ਹੋਇਆ</string>
+<string name="confirm_delete">ਇਹ ਨੋਟ ਮਿਟਾਉਣਾ ਹੈ?</string>
+<string name="delete">ਮਿਟਾਓ</string>
+<string name="pin">ਪਿੰਨ ਕਰੋ</string>
+<string name="unpin">ਪਿੰਨ ਹਟਾਓ</string>
+<string name="share">ਸਾਂਝਾ ਕਰੋ</string>
+<string name="sort">ਕ੍ਰਮ ਬਦਲੋ (ਤਾਰੀਖ਼ / ਸਿਰਲੇਖ)</string>
+<string name="trash">ਰੱਦੀ</string>
+<string name="all_notes">ਸਾਰੇ ਨੋਟ</string>
+<string name="backup">ਸਾਰੇ ਨੋਟ ਸਾਂਝੇ ਕਰੋ</string>
+<string name="moved_to_trash">ਰੱਦੀ ਵਿੱਚ ਭੇਜਿਆ</string>
+<string name="restore">ਵਾਪਸ ਲਿਆਓ</string>
+<string name="color">ਰੰਗ</string>
+<string name="no_notes">ਕੋਈ ਨੋਟ ਨਹੀਂ</string>
+<string name="discard">ਬਦਲਾਅ ਛੱਡਣੇ ਹਨ?</string>
+<string name="saveFile">ਬੈਕਅੱਪ ਫਾਈਲ ਸੇਵ ਕਰੋ</string>
+<string name="restoreFile">ਫਾਈਲ ਤੋਂ ਵਾਪਸ ਲਿਆਓ</string>
+<string name="tags">ਟੈਗ</string>
+<string name="lock">ਐਪ ਲੌਕ (PIN)</string>
+<string name="dark">ਗੂੜ੍ਹਾ ਥੀਮ</string>
+<string name="checklist">ਚੈੱਕਲਿਸਟ</string>
+<string name="reminder">ਰਿਮਾਈਂਡਰ</string>
+<string name="done">ਹੋ ਗਿਆ</string>
+<string name="failed">ਕੁਝ ਗਲਤ ਹੋ ਗਿਆ</string>
+<string name="past_time">ਅੱਗੇ ਦਾ ਸਮਾਂ ਚੁਣੋ</string>
+<string name="enter_pin">PIN ਭਰੋ</string>
+<string name="set_pin">ਨਵਾਂ PIN (ਖਾਲੀ = ਬੰਦ)</string>
+<string name="wrong_pin">ਗਲਤ PIN</string>
+<string name="media">ਤਸਵੀਰ / ਆਵਾਜ਼</string>
+<string name="add_photo">ਤਸਵੀਰ ਜੋੜੋ</string>
+<string name="view_photo">ਤਸਵੀਰ ਦੇਖੋ</string>
+<string name="record">ਆਵਾਜ਼ ਰਿਕਾਰਡ ਕਰੋ</string>
+<string name="play">ਆਵਾਜ਼ ਸੁਣੋ</string>
+<string name="pdf">PDF ਬਣਾਓ</string>
+<string name="voice">ਬੋਲੋ</string>
+<string-array name="color_names"><item>ਸਾਦਾ</item><item>ਪੀਲਾ</item><item>ਹਰਾ</item><item>ਨੀਲਾ</item><item>ਗੁਲਾਬੀ</item></string-array>
+<string-array name="repeat_names"><item>ਇੱਕ ਵਾਰ</item><item>ਰੋਜ਼ਾਨਾ</item><item>ਹਫ਼ਤਾਵਾਰੀ</item></string-array>
+<string name="touch_sensor">ਉਂਗਲ ਲਗਾਓ ਜਾਂ PIN ਭਰੋ</string>
+<string name="delete_photo">ਇਹ ਤਸਵੀਰ ਮਿਟਾਉਣੀ ਹੈ?</string>
+</resources>

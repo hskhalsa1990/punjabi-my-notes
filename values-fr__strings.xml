@@ -1,0 +1,53 @@
+<resources>
+    <string name="app_name">Mes notes</string>
+    <string name="add">Ajouter de nouveaux </string>
+    <string name="titlehint">Entrer le titre</string>
+    <string name="des">Entrez la description de la note</string>
+    <string name="empty_note">Écrivez d’abord quelque chose</string>
+    <string name="saved">Note enregistrée</string>
+    <string name="save_failed">Impossible d’enregistrer la note</string>
+    <string name="confirm_delete">Supprimer cette note ?</string>
+    <string name="delete">Supprimer</string>
+    <string name="pin">Épingler</string>
+    <string name="unpin">Désépingler</string>
+    <string name="share">Partager</string>
+    <string name="sort">Changer le tri (date / titre)</string>
+    <string name="trash">Corbeille</string>
+    <string name="all_notes">Toutes les notes</string>
+    <string name="backup">Sauvegarder (tout partager)</string>
+    <string name="moved_to_trash">Placée dans la corbeille</string>
+    <string name="restore">Restaurer</string>
+    <string name="color">Couleur</string>
+    <string name="no_notes">Aucune note</string>
+    <string name="discard">Abandonner les modifications ?</string>
+    <string-array name="color_names">
+        <item>Par défaut</item>
+        <item>Jaune</item>
+        <item>Vert</item>
+        <item>Bleu</item>
+        <item>Rose</item>
+    </string-array>
+    <string name="saveFile">Enregistrer une sauvegarde</string>
+    <string name="restoreFile">Restaurer un fichier</string>
+    <string name="tags">Étiquettes</string>
+    <string name="lock">Verrouillage (PIN)</string>
+    <string name="dark">Mode sombre</string>
+    <string name="checklist">Liste à cocher</string>
+    <string name="reminder">Rappel</string>
+    <string name="done">Terminé</string>
+    <string name="failed">Une erreur est survenue</string>
+    <string name="past_time">Choisissez une heure future</string>
+    <string name="enter_pin">Entrez le PIN</string>
+    <string name="set_pin">Nouveau PIN (vide = désactivé)</string>
+    <string name="wrong_pin">PIN incorrect</string>
+    <string name="media">Photo / audio</string>
+    <string name="add_photo">Ajouter une photo</string>
+    <string name="view_photo">Voir la photo</string>
+    <string name="record">Enregistrer un audio</string>
+    <string name="play">Écouter</string>
+    <string name="pdf">Enregistrer en PDF</string>
+    <string name="voice">Dicter</string>
+    <string-array name="repeat_names"><item>Une fois</item><item>Chaque jour</item><item>Chaque semaine</item></string-array>
+<string name="touch_sensor">Touchez le capteur ou entrez le PIN</string>
+<string name="delete_photo">Supprimer cette photo ?</string>
+</resources>

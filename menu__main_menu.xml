@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/app_bar_search"
+        app:actionViewClass="androidx.appcompat.widget.SearchView"
+        android:icon="@drawable/ic_search_black_24dp"
+        android:title="Search"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/sortNotes"
+        android:title="@string/sort"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/trash"
+        android:title="@string/trash"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/backup"
+        android:title="@string/backup"
+        app:showAsAction="never" />
+
+    <item android:id="@+id/saveFile" android:title="@string/saveFile" app:showAsAction="never" />
+    <item android:id="@+id/restoreFile" android:title="@string/restoreFile" app:showAsAction="never" />
+    <item android:id="@+id/tags" android:title="@string/tags" app:showAsAction="never" />
+    <item android:id="@+id/lock" android:title="@string/lock" app:showAsAction="never" />
+    <item android:id="@+id/dark" android:title="@string/dark" app:showAsAction="never" />
+</menu>

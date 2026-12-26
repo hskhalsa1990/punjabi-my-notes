@@ -1,0 +1,233 @@
+package com.hussein.startup
+
+import android.app.*
+import android.content.*
+import android.hardware.fingerprint.FingerprintManager
+import android.net.Uri
+import android.os.CancellationSignal
+import android.os.Build
+import android.text.InputType
+import android.widget.EditText
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.core.app.NotificationCompat
+import org.json.JSONArray
+import org.json.JSONObject
+import java.security.MessageDigest
+import java.util.Calendar
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
+
+const val PICK_SAVE = 1
+const val PICK_RESTORE = 2
+var unlocked = false
+
+fun MainActivity.toast(id: Int) = Toast.makeText(this, id, Toast.LENGTH_LONG).show()
+
+// Backup and restore (JSON file)
+fun MainActivity.pickBackupFile(save: Boolean) {
+    if (save && Build.VERSION.SDK_INT < 19) return toast(R.string.failed)
+    val i = Intent(if (save) Intent.ACTION_CREATE_DOCUMENT else Intent.ACTION_GET_CONTENT)
+    i.addCategory(Intent.CATEGORY_OPENABLE)
+    i.type = if (save) "application/zip" else "*/*"
+    if (save) i.putExtra(Intent.EXTRA_TITLE, "notes-backup.zip")
+    startActivityForResult(i, if (save) PICK_SAVE else PICK_RESTORE)
+}
+
+fun MainActivity.writeBackup(uri: Uri) {
+    try {
+        val all = JSONArray()
+        val files = ArrayList<java.io.File>()
+        db.search("", false).forEach {
+            all.put(JSONObject().put("ID", it.nodeID).put("Title", it.nodeName)
+                .put("Description", it.nodeDes).put("Pinned", if (it.pinned) 1 else 0)
+                .put("Color", it.color).put("Updated", it.updated))
+            files.addAll(photos(it.nodeID))
+            if (audioFile(it.nodeID).exists()) files.add(audioFile(it.nodeID))
+        }
+        ZipOutputStream(contentResolver.openOutputStream(uri)!!).use { zip ->
+            zip.putNextEntry(ZipEntry("notes.json"))
+            zip.write(all.toString().toByteArray())
+            files.forEach { file ->
+                zip.putNextEntry(ZipEntry(file.name))
+                file.inputStream().use { it.copyTo(zip) }
+            }
+        }
+        toast(R.string.done)
+    } catch (e: Exception) {
+        toast(R.string.failed)
+    }
+}
+
+// notes.json is the first entry; attachments follow and get the new note IDs
+fun MainActivity.readBackup(uri: Uri) {
+    try {
+        val ids = HashMap<String, Int>()
+        val have = HashMap<Pair<String, String>, Int>()
+        db.search("", false).forEach { have[it.nodeName to it.nodeDes] = it.nodeID }
+        ZipInputStream(contentResolver.openInputStream(uri)!!).use { zip ->
+            var entry = zip.nextEntry ?: throw java.io.IOException("not a backup")
+            while (true) {
+                if (entry.name == "notes.json") {
+                    val all = JSONArray(zip.readBytes().toString(Charsets.UTF_8))
+                    for (n in 0 until all.length()) {
+                        val o = all.getJSONObject(n)
+                        val key = o.getString("Title") to o.getString("Description")
+                        ids[o.getString("ID")] = have[key] ?: run {
+                            val v = ContentValues()
+                            v.put("Title", key.first)
+                            v.put("Description", key.second)
+                            v.put("Pinned", o.optInt("Pinned"))
+                            v.put("Color", o.optInt("Color"))
+                            v.put("Updated", o.optLong("Updated"))
+                            db.insert(v).toInt()
+                        }
+                    }
+                } else {
+                    // Only names like photo_5_123 or audio_5 are accepted
+                    val m = Regex("(photo|audio)_(\\d+)(_\\d+)?").matchEntire(entry.name)
+                    val id = m?.let { ids[it.groupValues[2]] }
+                    if (m != null && id != null) {
+                        val target = java.io.File(filesDir, "${m.groupValues[1]}_$id${m.groupValues[3]}")
+                        if (!target.exists()) target.outputStream().use { zip.copyTo(it) }
+                    }
+                }
+                entry = zip.nextEntry ?: break
+            }
+        }
+        loadNotes()
+        toast(R.string.done)
+    } catch (e: Exception) {
+        toast(R.string.failed)
+    }
+}
+
+// Tags are #words written inside a note
+fun MainActivity.pickTag(onPick: (String) -> Unit) {
+    val tags = db.search("", true)
+        .flatMap { (it.nodeName + " " + it.nodeDes).split(Regex("\\s+")) }
+        .filter { it.length > 1 && it.startsWith("#") }.distinct()
+    val items = (listOf(getString(R.string.all_notes)) + tags).toTypedArray()
+    AlertDialog.Builder(this)
+        .setTitle(R.string.tags)
+        .setItems(items) { _, w -> onPick(if (w == 0) "" else items[w]) }
+        .show()
+}
+
+// Each line of the note becomes a tickable item
+fun MainActivity.checklist(note: Note) {
+    val lines = note.nodeDes.lines().filter { it.isNotBlank() }
+    val text = lines.map { it.removePrefix("[x] ").removePrefix("[ ] ") }.toTypedArray()
+    val done = BooleanArray(lines.size) { lines[it].startsWith("[x] ") }
+    AlertDialog.Builder(this)
+        .setTitle(R.string.checklist)
+        .setMultiChoiceItems(text, done) { _, i, on -> done[i] = on }
+        .setPositiveButton(android.R.string.ok) { _, _ ->
+            val v = ContentValues()
+            v.put("Description", text.indices.joinToString("\n") {
+                (if (done[it]) "[x] " else "[ ] ") + text[it]
+            })
+            db.update(note.nodeID, v)
+            loadNotes()
+        }
+        .setNegativeButton(android.R.string.cancel, null)
+        .show()
+}
+
+fun MainActivity.remind(note: Note) {
+    val c = Calendar.getInstance()
+    DatePickerDialog(this, DatePickerDialog.OnDateSetListener { _, y, m, d ->
+        TimePickerDialog(this, TimePickerDialog.OnTimeSetListener { _, h, min ->
+            c.set(y, m, d, h, min, 0)
+            if (c.timeInMillis <= System.currentTimeMillis()) {
+                toast(R.string.past_time)
+            } else {
+                AlertDialog.Builder(this)
+                    .setItems(R.array.repeat_names) { _, w ->
+                        scheduleReminder(this, note.nodeID, c.timeInMillis, intArrayOf(0, 1, 7)[w])
+                        toast(R.string.done)
+                    }.show()
+            }
+        }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), false).show()
+    }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show()
+}
+
+class ReminderReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val id = intent.getIntExtra("ID", 0)
+        nextReminder(context, id)
+        val db = DbManager(context)
+        val note = db.search("", false).find { it.nodeID == id }
+        db.close()
+        if (note == null) return
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(
+            NotificationChannel("notes", "Notes", NotificationManager.IMPORTANCE_HIGH))
+        val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), 0)
+        // With the app lock on, do not show note text in the notification
+        val locked = context.getSharedPreferences("app", 0).contains("pin")
+        manager.notify(id, NotificationCompat.Builder(context, "notes")
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(if (locked) context.getString(R.string.app_name) else note.nodeName)
+            .setContentText(if (locked) context.getString(R.string.reminder) else note.nodeDes)
+            .setContentIntent(open).setAutoCancel(true).build())
+    }
+}
+
+// App lock with a PIN
+private fun hash(pin: String) = MessageDigest.getInstance("SHA-256")
+    .digest(pin.toByteArray()).joinToString("") { "%02x".format(it) }
+
+private fun MainActivity.askPin(title: Int, cancel: () -> Unit, ok: (String) -> Unit): AlertDialog {
+    val input = EditText(this)
+    input.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+    return AlertDialog.Builder(this)
+        .setTitle(title).setView(input).setCancelable(false)
+        .setPositiveButton(android.R.string.ok) { _, _ -> ok(input.text.toString()) }
+        .setNegativeButton(android.R.string.cancel) { _, _ -> cancel() }
+        .show()
+}
+
+fun MainActivity.lockIfNeeded() {
+    val saved = getSharedPreferences("app", 0).getString("pin", null)
+    if (saved == null || unlocked) return
+    findViewById<android.view.View>(R.id.lvNotes).visibility = android.view.View.INVISIBLE
+    val dialog = askPin(R.string.enter_pin, { finish() }) {
+        if (hash(it) == saved) {
+            unlocked = true
+            recreate()
+        } else {
+            toast(R.string.wrong_pin)
+            lockIfNeeded()
+        }
+    }
+    fingerprint(dialog)
+}
+
+// Android 6+ with an enrolled finger; the PIN always works too
+@Suppress("DEPRECATION")
+private fun MainActivity.fingerprint(dialog: AlertDialog) {
+    if (Build.VERSION.SDK_INT < 23) return
+    val reader = getSystemService(FingerprintManager::class.java) ?: return
+    if (!reader.isHardwareDetected || !reader.hasEnrolledFingerprints()) return
+    dialog.setMessage(getString(R.string.touch_sensor))
+    val cancel = CancellationSignal()
+    dialog.setOnDismissListener { cancel.cancel() }
+    reader.authenticate(null, cancel, 0, object : FingerprintManager.AuthenticationCallback() {
+        override fun onAuthenticationSucceeded(result: FingerprintManager.AuthenticationResult?) {
+            unlocked = true
+            dialog.dismiss()
+            recreate()
+        }
+    }, null)
+}
+
+// Sets a new PIN; leaving it empty turns the lock off
+fun MainActivity.setPin() = askPin(R.string.set_pin, {}) {
+    val edit = getSharedPreferences("app", 0).edit()
+    if (it.isEmpty()) edit.remove("pin") else edit.putString("pin", hash(it))
+    edit.apply()
+    unlocked = true
+    toast(R.string.done)
+}
