@@ -65,4 +65,17 @@
 <string name="total">Total</string>
 <string name="calendar">Calendrier</string>
 <string name="autoBackup">Dossier de sauvegarde</string>
+<string name="folders">Dossiers</string>
+<string name="move_folder">Déplacer vers un dossier</string>
+<string name="new_folder">Nouveau dossier</string>
+<string name="lock_note">Verrouiller la note</string>
+<string name="unlock_note">Retirer le verrou</string>
+<string name="password">Mot de passe</string>
+<string name="repeat_password">Répétez le mot de passe</string>
+<string name="short_password">Au moins 4 caractères</string>
+<string name="template">Modèle</string>
+<string name="select">Sélection multiple</string>
+<string name="words">%1$d mots, %2$d caractères</string>
+<string-array name="template_names"><item>Courses</item><item>Journal</item><item>Dépenses</item></string-array>
+<string-array name="template_bodies"><item>[ ] Lait\n[ ] Légumes\n[ ] Farine</item><item>Aujourd’hui :\n\nDe bien :\n\nDemain :</item><item>Lait 0\nTransport 0\nAutre 0</item></string-array>
 </resources>

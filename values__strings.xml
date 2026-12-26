@@ -65,4 +65,17 @@
 <string name="total">Total</string>
 <string name="calendar">Calendar</string>
 <string name="autoBackup">Weekly backup folder</string>
+<string name="folders">Folders</string>
+<string name="move_folder">Move to folder</string>
+<string name="new_folder">New folder</string>
+<string name="lock_note">Lock note</string>
+<string name="unlock_note">Remove lock</string>
+<string name="password">Password</string>
+<string name="repeat_password">Repeat password</string>
+<string name="short_password">Use at least 4 characters</string>
+<string name="template">Template</string>
+<string name="select">Select several</string>
+<string name="words">%1$d words, %2$d characters</string>
+<string-array name="template_names"><item>Shopping list</item><item>Diary</item><item>Expenses</item></string-array>
+<string-array name="template_bodies"><item>[ ] Milk\n[ ] Vegetables\n[ ] Flour</item><item>Today:\n\nGood things:\n\nTomorrow:</item><item>Milk 0\nTravel 0\nOther 0</item></string-array>
 </resources>

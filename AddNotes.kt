@@ -3,6 +3,9 @@ package com.hussein.startup
 import android.content.ActivityNotFoundException
 import android.content.ContentValues
 import android.content.Context
+import android.text.Editable
+import android.text.TextWatcher
+import android.widget.TextView
 import android.speech.tts.TextToSpeech
 import java.util.Locale
 import android.content.Intent
@@ -39,10 +42,45 @@ class AddNotes : AppCompatActivity() {
         lastSaved = if (savedInstanceState == null && id != 0) current() else ""
         history = History(etDes)
         etDes.addTextChangedListener(history)
+        etDes.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence, a: Int, b: Int, c: Int) = count()
+            override fun afterTextChanged(s: Editable) {}
+        })
+        count()
     }
 
     private var lastSaved = ""
     private lateinit var history: History
+
+    private fun count() {
+        val text = etDes.text.toString()
+        val words = text.split(Regex("\\s+")).count { it.isNotEmpty() }
+        findViewById<TextView>(R.id.tvCount).text = getString(R.string.words, words, text.length)
+    }
+
+    // Puts marks around the selected text
+    private fun wrap(mark: String) {
+        val a = minOf(etDes.selectionStart, etDes.selectionEnd)
+        val b = maxOf(etDes.selectionStart, etDes.selectionEnd)
+        etDes.text.replace(a, b, mark + etDes.text.substring(a, b) + mark)
+        etDes.setSelection(if (a == b) a + mark.length else b + 2 * mark.length)
+    }
+
+    fun buBold(view: View) = wrap("**")
+    fun buItalic(view: View) = wrap("~")
+    fun buMark(view: View) = wrap("==")
+    fun buBullet(view: View) {
+        etDes.text.insert(etDes.selectionStart, "\n• ")
+    }
+
+    fun buTemplate(view: View) {
+        val bodies = resources.getStringArray(R.array.template_bodies)
+        AlertDialog.Builder(this)
+            .setItems(R.array.template_names) { _, i ->
+                etDes.append((if (etDes.text.isEmpty()) "" else "\n") + bodies[i])
+            }.show()
+    }
 
     fun buUndo(view: View) {
         history.undo()

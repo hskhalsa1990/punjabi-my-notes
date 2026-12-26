@@ -42,7 +42,7 @@ fun MainActivity.writeBackup(uri: Uri) {
         db.search("", false).forEach {
             all.put(JSONObject().put("ID", it.nodeID).put("Title", it.nodeName)
                 .put("Description", it.nodeDes).put("Pinned", if (it.pinned) 1 else 0)
-                .put("Color", it.color).put("Updated", it.updated))
+                .put("Folder", folderOf(it.nodeID)).put("Color", it.color).put("Updated", it.updated))
             files.addAll(photos(it.nodeID))
             if (audioFile(it.nodeID).exists()) files.add(audioFile(it.nodeID))
         }
@@ -81,7 +81,7 @@ fun MainActivity.readBackup(uri: Uri) {
                             v.put("Pinned", o.optInt("Pinned"))
                             v.put("Color", o.optInt("Color"))
                             v.put("Updated", o.optLong("Updated"))
-                            db.insert(v).toInt()
+                            db.insert(v).toInt().also { setFolder(it, o.optString("Folder")) }
                         }
                     }
                 } else {
@@ -171,7 +171,7 @@ class ReminderReceiver : BroadcastReceiver() {
         manager.notify(id, NotificationCompat.Builder(context, "notes")
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(if (locked) words.getString(R.string.app_name) else note.nodeName)
-            .setContentText(if (locked) words.getString(R.string.reminder) else note.nodeDes)
+            .setContentText(if (locked) words.getString(R.string.reminder) else if (isSecret(note)) "🔒" else note.nodeDes)
             .setContentIntent(open).setAutoCancel(true).build())
     }
 }

@@ -30,7 +30,8 @@ class MainActivity : AppCompatActivity() {
     private var query = ""
     private var sortByTitle = false
     private var showTrash = false
-    private val colorValues = intArrayOf(
+    private var folder = ""
+    val colorValues = intArrayOf(
         0, 0xFFFFF59D.toInt(), 0xFFC8E6C9.toInt(), 0xFFBBDEFB.toInt(), 0xFFF8BBD0.toInt()
     )
     private val adapter = NotesAdapter()
@@ -57,6 +58,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        cleanTrash()
         loadNotes()
         autoBackup()
     }
@@ -68,6 +70,7 @@ class MainActivity : AppCompatActivity() {
 
     fun loadNotes() {
         notes = db.search(query, sortByTitle, showTrash)
+            .filter { folder.isEmpty() || folderOf(it.nodeID) == folder }
         adapter.notifyDataSetChanged()
         val empty = findViewById<android.widget.TextView>(R.id.tvEmpty)
         empty.visibility = if (notes.isEmpty()) View.VISIBLE else View.GONE
@@ -108,6 +111,8 @@ class MainActivity : AppCompatActivity() {
             R.id.restoreFile -> pickBackupFile(false)
             R.id.tags -> pickTag { query = it; loadNotes() }
             R.id.lock -> setPin()
+            R.id.folders -> pickFolder { folder = it; loadNotes() }
+            R.id.select -> selectMany()
             R.id.calendar -> showCalendar()
             R.id.autoBackup -> chooseBackupFolder()
             R.id.language -> chooseLanguage()
@@ -122,6 +127,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun edit(note: Note) {
+        if (isSecret(note)) {
+            openSecret(note)
+            return
+        }
         val intent = Intent(this, AddNotes::class.java)
         intent.putExtra("ID", note.nodeID)
         intent.putExtra("name", note.nodeName)
@@ -129,7 +138,13 @@ class MainActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
-    private fun setFlag(note: Note, column: String, value: Int) {
+    fun setFlag(note: Note, column: String, value: Int) {
+        if (column == "Deleted") {
+            val trashed = getSharedPreferences("trashed", 0).edit()
+            if (value == 1) trashed.putLong("${note.nodeID}", System.currentTimeMillis())
+            else trashed.remove("${note.nodeID}")
+            trashed.apply()
+        }
         val values = ContentValues()
         values.put(column, value)
         db.update(note.nodeID, values)
@@ -146,10 +161,7 @@ class MainActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setMessage(R.string.confirm_delete)
             .setPositiveButton(R.string.delete) { _, _ ->
-                db.delete(note.nodeID)
-                photos(note.nodeID).forEach { it.delete() }
-                audioFile(note.nodeID).delete()
-                getSharedPreferences("reminders", 0).edit().remove("${note.nodeID}").apply()
+                purge(note.nodeID)
                 loadNotes()
             }
             .setNegativeButton(android.R.string.cancel, null)
@@ -157,8 +169,21 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showActions(note: Note) {
+        // A locked note offers only actions that do not touch its text
+        if (!showTrash && isSecret(note)) {
+            val items = arrayOf(getString(R.string.unlock_note),
+                getString(if (note.pinned) R.string.unpin else R.string.pin), getString(R.string.move_folder))
+            AlertDialog.Builder(this).setItems(items) { _, w ->
+                when (w) {
+                    0 -> openSecret(note)
+                    1 -> togglePin(note)
+                    else -> moveToFolder(note)
+                }
+            }.show()
+            return
+        }
         val ids = if (showTrash) intArrayOf(R.string.restore, R.string.delete)
-        else intArrayOf(if (note.pinned) R.string.unpin else R.string.pin, R.string.color, R.string.share, R.string.checklist, R.string.reminder, R.string.media, R.string.pdf, R.string.total)
+        else intArrayOf(if (note.pinned) R.string.unpin else R.string.pin, R.string.color, R.string.share, R.string.checklist, R.string.reminder, R.string.media, R.string.pdf, R.string.total, R.string.move_folder, R.string.lock_note)
         AlertDialog.Builder(this)
             .setItems(ids.map { getString(it) }.toTypedArray()) { _, which ->
                 when (ids[which]) {
@@ -171,6 +196,8 @@ class MainActivity : AppCompatActivity() {
                     R.string.media -> media(note)
                     R.string.pdf -> pickPdf(note)
                     R.string.total -> showTotal(note)
+                    R.string.move_folder -> moveToFolder(note)
+                    R.string.lock_note -> lockNote(note)
                     else -> togglePin(note)
                 }
             }
@@ -233,7 +260,7 @@ class MainActivity : AppCompatActivity() {
             val view = convertView ?: layoutInflater.inflate(R.layout.ticcket, parent, false)
             val note = notes[position]
             view.tvTitle.text = if (note.pinned) "\uD83D\uDCCC " + note.nodeName else note.nodeName
-            view.tvDes.text = note.nodeDes
+            view.tvDes.text = if (isSecret(note)) "🔒" else format(note.nodeDes)
             // Notes saved by the old version have no date
             view.tvDate.text = if (note.updated == 0L) "" else
                 DateFormat.getMediumDateFormat(this@MainActivity).format(Date(note.updated))

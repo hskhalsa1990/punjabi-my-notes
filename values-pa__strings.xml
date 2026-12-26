@@ -59,4 +59,17 @@
 <string name="total">ਕੁੱਲ ਜੋੜ</string>
 <string name="calendar">ਕੈਲੰਡਰ</string>
 <string name="autoBackup">ਹਫ਼ਤਾਵਾਰੀ ਬੈਕਅੱਪ ਫੋਲਡਰ</string>
+<string name="folders">ਫੋਲਡਰ</string>
+<string name="move_folder">ਫੋਲਡਰ ਵਿੱਚ ਭੇਜੋ</string>
+<string name="new_folder">ਨਵਾਂ ਫੋਲਡਰ</string>
+<string name="lock_note">ਨੋਟ ਲੌਕ ਕਰੋ</string>
+<string name="unlock_note">ਲੌਕ ਹਟਾਓ</string>
+<string name="password">ਪਾਸਵਰਡ</string>
+<string name="repeat_password">ਪਾਸਵਰਡ ਦੁਬਾਰਾ ਲਿਖੋ</string>
+<string name="short_password">ਘੱਟੋ-ਘੱਟ 4 ਅੱਖਰ ਵਰਤੋ</string>
+<string name="template">ਨਮੂਨੇ</string>
+<string name="select">ਕਈ ਚੁਣੋ</string>
+<string name="words">%1$d ਸ਼ਬਦ, %2$d ਅੱਖਰ</string>
+<string-array name="template_names"><item>ਖਰੀਦਦਾਰੀ ਸੂਚੀ</item><item>ਡਾਇਰੀ</item><item>ਖ਼ਰਚਾ</item></string-array>
+<string-array name="template_bodies"><item>[ ] ਦੁੱਧ\n[ ] ਸਬਜ਼ੀ\n[ ] ਆਟਾ</item><item>ਅੱਜ:\n\nਚੰਗੀਆਂ ਗੱਲਾਂ:\n\nਕੱਲ੍ਹ:</item><item>ਦੁੱਧ 0\nਸਫ਼ਰ 0\nਹੋਰ 0</item></string-array>
 </resources>
