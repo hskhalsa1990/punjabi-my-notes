@@ -161,6 +161,7 @@ class ReminderReceiver : BroadcastReceiver() {
         val note = db.search("", false).find { it.nodeID == id }
         db.close()
         if (note == null) return
+        val words = context.localized()
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(
             NotificationChannel("notes", "Notes", NotificationManager.IMPORTANCE_HIGH))
@@ -169,8 +170,8 @@ class ReminderReceiver : BroadcastReceiver() {
         val locked = context.getSharedPreferences("app", 0).contains("pin")
         manager.notify(id, NotificationCompat.Builder(context, "notes")
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle(if (locked) context.getString(R.string.app_name) else note.nodeName)
-            .setContentText(if (locked) context.getString(R.string.reminder) else note.nodeDes)
+            .setContentTitle(if (locked) words.getString(R.string.app_name) else note.nodeName)
+            .setContentText(if (locked) words.getString(R.string.reminder) else note.nodeDes)
             .setContentIntent(open).setAutoCancel(true).build())
     }
 }

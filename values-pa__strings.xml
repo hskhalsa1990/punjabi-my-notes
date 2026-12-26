@@ -44,4 +44,12 @@
 <string-array name="repeat_names"><item>ਇੱਕ ਵਾਰ</item><item>ਰੋਜ਼ਾਨਾ</item><item>ਹਫ਼ਤਾਵਾਰੀ</item></string-array>
 <string name="touch_sensor">ਉਂਗਲ ਲਗਾਓ ਜਾਂ PIN ਭਰੋ</string>
 <string name="delete_photo">ਇਹ ਤਸਵੀਰ ਮਿਟਾਉਣੀ ਹੈ?</string>
+<string name="empty_hint">+ ਦਬਾ ਕੇ ਨੋਟ ਬਣਾਓ</string>
+<string name="save">ਸੇਵ</string>
+<string name="listen">ਸੁਣੋ</string>
+<string name="text_size">ਅੱਖਰ</string>
+<string name="language">ਭਾਸ਼ਾ</string>
+<string name="phone_language">ਫ਼ੋਨ ਦੀ ਭਾਸ਼ਾ</string>
+<string name="no_voice">ਇਹ ਆਵਾਜ਼ ਫ਼ੋਨ ਵਿੱਚ ਉਪਲਬਧ ਨਹੀਂ</string>
+<string-array name="size_names"><item>ਛੋਟੇ</item><item>ਦਰਮਿਆਨੇ</item><item>ਵੱਡੇ</item><item>ਬਹੁਤ ਵੱਡੇ</item></string-array>
 </resources>

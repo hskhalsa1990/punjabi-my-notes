@@ -2,6 +2,9 @@ package com.hussein.startup
 
 import android.content.ActivityNotFoundException
 import android.content.ContentValues
+import android.content.Context
+import android.speech.tts.TextToSpeech
+import java.util.Locale
 import android.content.Intent
 import android.speech.RecognizerIntent
 import android.os.Bundle
@@ -15,9 +18,17 @@ class AddNotes : AppCompatActivity() {
 
     private var id = 0
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base.localized())
+    }
+
+    private var tts: TextToSpeech? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_notes)
+        setTitle(R.string.app_name)
+        applySize(getSharedPreferences("app", 0).getFloat("size", 18f))
 
         id = savedInstanceState?.getInt("ID") ?: intent.getIntExtra("ID", 0)
         // After rotation Android restores the typed text itself
@@ -71,6 +82,50 @@ class AddNotes : AppCompatActivity() {
             return
         }
         if (save()) finish()
+    }
+
+    private fun applySize(size: Float) {
+        etDes.textSize = size
+        etTitle.textSize = size + 4
+    }
+
+    fun buSize(view: View) {
+        AlertDialog.Builder(this)
+            .setItems(R.array.size_names) { _, w ->
+                val size = floatArrayOf(14f, 18f, 24f, 30f)[w]
+                getSharedPreferences("app", 0).edit().putFloat("size", size).apply()
+                applySize(size)
+            }.show()
+    }
+
+    // Read the note aloud; pressing again stops it
+    fun buRead(view: View) {
+        val text = (etTitle.text.toString() + ". " + etDes.text.toString()).trim()
+        val engine = tts
+        if (engine != null) {
+            if (engine.isSpeaking) engine.stop() else read(text)
+            return
+        }
+        tts = TextToSpeech(this, TextToSpeech.OnInitListener { status ->
+            if (status == TextToSpeech.SUCCESS) read(text)
+            else Toast.makeText(this, R.string.no_voice, Toast.LENGTH_LONG).show()
+        })
+    }
+
+    @Suppress("DEPRECATION")
+    private fun read(text: String) {
+        val engine = tts ?: return
+        val punjabi = text.any { it in '\u0A00'..'\u0A7F' }
+        if (engine.setLanguage(Locale(if (punjabi) "pa" else "en", "IN")) < 0) {
+            Toast.makeText(this, R.string.no_voice, Toast.LENGTH_LONG).show()
+            return
+        }
+        text.chunked(3500).forEach { engine.speak(it, TextToSpeech.QUEUE_ADD, null) }
+    }
+
+    override fun onDestroy() {
+        tts?.shutdown()
+        super.onDestroy()
     }
 
     // Speech to text

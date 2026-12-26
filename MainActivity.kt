@@ -35,12 +35,17 @@ class MainActivity : AppCompatActivity() {
     )
     private val adapter = NotesAdapter()
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base.localized())
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         AppCompatDelegate.setDefaultNightMode(
             if (getSharedPreferences("app", 0).getBoolean("dark", false))
                 AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        setTitle(R.string.app_name)
         db = DbManager(this)
         sortByTitle = getPreferences(Context.MODE_PRIVATE).getBoolean("byTitle", false)
         lvNotes.adapter = adapter
@@ -63,6 +68,9 @@ class MainActivity : AppCompatActivity() {
     fun loadNotes() {
         notes = db.search(query, sortByTitle, showTrash)
         adapter.notifyDataSetChanged()
+        val empty = findViewById<android.widget.TextView>(R.id.tvEmpty)
+        empty.visibility = if (notes.isEmpty()) View.VISIBLE else View.GONE
+        empty.setText(if (showTrash || query.isNotEmpty()) R.string.no_notes else R.string.empty_hint)
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -99,6 +107,7 @@ class MainActivity : AppCompatActivity() {
             R.id.restoreFile -> pickBackupFile(false)
             R.id.tags -> pickTag { query = it; loadNotes() }
             R.id.lock -> setPin()
+            R.id.language -> chooseLanguage()
             R.id.dark -> {
                 val prefs = getSharedPreferences("app", 0)
                 prefs.edit().putBoolean("dark", !prefs.getBoolean("dark", false)).apply()

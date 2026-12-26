@@ -18,8 +18,18 @@ android {
         applicationId "com.hussein.nodesapp"
         minSdkVersion 17
         targetSdkVersion 29
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "2.0"
+    }
+    // Same key every build, so a new APK installs over the old one
+    signingConfigs {
+        debug {
+            storeFile file('app.keystore')
+            storeType 'jks'
+            storePassword 'mynotes123'
+            keyAlias 'notes'
+            keyPassword 'mynotes123'
+        }
     }
 }
 

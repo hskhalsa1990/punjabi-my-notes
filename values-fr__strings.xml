@@ -50,4 +50,12 @@
     <string-array name="repeat_names"><item>Une fois</item><item>Chaque jour</item><item>Chaque semaine</item></string-array>
 <string name="touch_sensor">Touchez le capteur ou entrez le PIN</string>
 <string name="delete_photo">Supprimer cette photo ?</string>
+<string name="empty_hint">Appuyez sur + pour créer une note</string>
+<string name="save">OK</string>
+<string name="listen">Écouter</string>
+<string name="text_size">Taille</string>
+<string name="language">Langue</string>
+<string name="phone_language">Langue du téléphone</string>
+<string name="no_voice">Cette voix n’est pas disponible</string>
+<string-array name="size_names"><item>Petit</item><item>Moyen</item><item>Grand</item><item>Très grand</item></string-array>
 </resources>

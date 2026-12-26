@@ -28,4 +28,5 @@
     <item android:id="@+id/tags" android:title="@string/tags" app:showAsAction="never" />
     <item android:id="@+id/lock" android:title="@string/lock" app:showAsAction="never" />
     <item android:id="@+id/dark" android:title="@string/dark" app:showAsAction="never" />
+    <item android:id="@+id/language" android:title="@string/language" app:showAsAction="never" />
 </menu>
