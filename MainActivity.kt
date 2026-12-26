@@ -49,11 +49,23 @@ class MainActivity : AppCompatActivity() {
         setTitle(R.string.app_name)
         db = DbManager(this)
         sortByTitle = getPreferences(Context.MODE_PRIVATE).getBoolean("byTitle", false)
+        lvNotes.numColumns = getPreferences(Context.MODE_PRIVATE).getInt("columns", 2)
         lvNotes.adapter = adapter
         findViewById<View>(R.id.fab).setOnClickListener {
             startActivity(Intent(this, AddNotes::class.java))
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (mustLock()) unlocked = false
         lockIfNeeded()
+    }
+
+    override fun onPause() {
+        markLeft()
+        updateWidgets()
+        super.onPause()
     }
 
     override fun onResume() {
@@ -114,6 +126,13 @@ class MainActivity : AppCompatActivity() {
             R.id.folders -> pickFolder { folder = it; loadNotes() }
             R.id.select -> selectMany()
             R.id.calendar -> showCalendar()
+            R.id.reminders -> showReminders()
+            R.id.backupPassword -> setBackupPassword()
+            R.id.grid -> {
+                val columns = if (getPreferences(Context.MODE_PRIVATE).getInt("columns", 2) == 2) 1 else 2
+                getPreferences(Context.MODE_PRIVATE).edit().putInt("columns", columns).apply()
+                lvNotes.numColumns = columns
+            }
             R.id.autoBackup -> chooseBackupFolder()
             R.id.language -> chooseLanguage()
             R.id.dark -> {
@@ -183,7 +202,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         val ids = if (showTrash) intArrayOf(R.string.restore, R.string.delete)
-        else intArrayOf(if (note.pinned) R.string.unpin else R.string.pin, R.string.color, R.string.share, R.string.checklist, R.string.reminder, R.string.media, R.string.pdf, R.string.total, R.string.move_folder, R.string.lock_note)
+        else intArrayOf(if (note.pinned) R.string.unpin else R.string.pin, R.string.color, R.string.share, R.string.checklist, R.string.reminder, R.string.media, R.string.pdf, R.string.total, R.string.move_folder, R.string.lock_note, R.string.history)
         AlertDialog.Builder(this)
             .setItems(ids.map { getString(it) }.toTypedArray()) { _, which ->
                 when (ids[which]) {
@@ -198,6 +217,7 @@ class MainActivity : AppCompatActivity() {
                     R.string.total -> showTotal(note)
                     R.string.move_folder -> moveToFolder(note)
                     R.string.lock_note -> lockNote(note)
+                    R.string.history -> showHistory(note)
                     else -> togglePin(note)
                 }
             }
@@ -241,11 +261,16 @@ class MainActivity : AppCompatActivity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == TAKE_PHOTO) {
+            if (resultCode == RESULT_OK) keepPhoto()
+            return
+        }
         val uri = data?.data ?: return
         if (resultCode != RESULT_OK) return
         if (requestCode == PICK_SAVE) writeBackup(uri)
         if (requestCode == PICK_RESTORE) readBackup(uri)
-        if (requestCode == PICK_PHOTO) saveAttachment(uri, java.io.File(filesDir, "photo_${pendingId}_${System.currentTimeMillis()}"))
+        if (requestCode == PICK_PHOTO &&
+            saveAttachment(uri, java.io.File(filesDir, "photo_${pendingId}_${System.currentTimeMillis()}"))) offerDeleteOriginal(uri)
         if (requestCode == PICK_AUDIO) saveAttachment(uri, audioFile(pendingId))
         if (requestCode == PICK_PDF) writePdf(uri)
         if (requestCode == PICK_FOLDER) setBackupFolder(uri)

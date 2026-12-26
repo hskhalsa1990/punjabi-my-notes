@@ -18,17 +18,19 @@ android {
         applicationId "com.hussein.nodesapp"
         minSdkVersion 17
         targetSdkVersion 29
-        versionCode 4
-        versionName "2.0"
+        versionCode 7
+        versionName "2.3"
     }
-    // Same key every build, so a new APK installs over the old one
-    signingConfigs {
-        debug {
-            storeFile file('app.keystore')
-            storeType 'jks'
-            storePassword 'mynotes123'
-            keyAlias 'notes'
-            keyPassword 'mynotes123'
+    // Key and password come from the environment, never from the repo
+    def keyPath = System.getenv("KEYSTORE_FILE")
+    if (keyPath) {
+        signingConfigs {
+            debug {
+                storeFile file(keyPath)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
         }
     }
 }

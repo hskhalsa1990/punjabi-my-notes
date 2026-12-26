@@ -59,12 +59,36 @@ fun MainActivity.moveToFolder(note: Note) {
 // Secret notes: the text is stored as "enc:" + base64(salt, iv, AES-GCM data)
 fun isSecret(note: Note) = note.nodeDes.startsWith("enc:")
 
-private fun crypt(mode: Int, password: String, salt: ByteArray, iv: ByteArray, data: ByteArray): ByteArray {
+fun crypt(mode: Int, password: String, salt: ByteArray, iv: ByteArray, data: ByteArray): ByteArray {
     val spec = PBEKeySpec(password.toCharArray(), salt, 20000, 256)
     val key = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1").generateSecret(spec).encoded
     val cipher = Cipher.getInstance("AES/GCM/NoPadding")
     cipher.init(mode, SecretKeySpec(key, "AES"), GCMParameterSpec(128, iv))
     return cipher.doFinal(data)
+}
+
+private val MAGIC = "ENC1".toByteArray()
+
+// Writes temp copies first, so a failure leaves the originals untouched
+private fun MainActivity.cryptFiles(id: Int, password: String, lock: Boolean) {
+    val files = photos(id) + listOf(audioFile(id)).filter { it.exists() }
+    val done = ArrayList<Pair<java.io.File, java.io.File>>()
+    files.forEach { file ->
+        val data = file.readBytes()
+        val locked = data.size > 32 && data.copyOfRange(0, 4).contentEquals(MAGIC)
+        if (locked != lock) {
+            val out = if (lock) {
+                val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
+                val iv = ByteArray(12).also { SecureRandom().nextBytes(it) }
+                MAGIC + salt + iv + crypt(Cipher.ENCRYPT_MODE, password, salt, iv, data)
+            } else crypt(Cipher.DECRYPT_MODE, password, data.copyOfRange(4, 20),
+                data.copyOfRange(20, 32), data.copyOfRange(32, data.size))
+            val temp = java.io.File(filesDir, "tmp_" + file.name)
+            temp.writeBytes(out)
+            done.add(temp to file)
+        }
+    }
+    done.forEach { (temp, file) -> if (!temp.renameTo(file)) throw java.io.IOException(file.name) }
 }
 
 private fun MainActivity.setText(id: Int, text: String) {
@@ -84,6 +108,9 @@ fun MainActivity.lockNote(note: Note) {
                 val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
                 val iv = ByteArray(12).also { SecureRandom().nextBytes(it) }
                 val data = crypt(Cipher.ENCRYPT_MODE, first, salt, iv, note.nodeDes.toByteArray())
+                try { cryptFiles(note.nodeID, first, true) }
+                catch (e: Exception) { return@ask toast(R.string.failed) }
+                historyFile(note.nodeID).delete()
                 setText(note.nodeID, "enc:" + Base64.encodeToString(salt + iv + data, Base64.NO_WRAP))
             }
         }
@@ -98,7 +125,14 @@ fun MainActivity.openSecret(note: Note) = ask(R.string.password, true) { passwor
             all.copyOfRange(0, 16), all.copyOfRange(16, 28), all.copyOfRange(28, all.size)))
         AlertDialog.Builder(this).setTitle(note.nodeName).setMessage(plain)
             .setPositiveButton(android.R.string.ok, null)
-            .setNeutralButton(R.string.unlock_note) { _, _ -> setText(note.nodeID, plain) }
+            .setNeutralButton(R.string.unlock_note) { _, _ ->
+                try {
+                    cryptFiles(note.nodeID, password, false)
+                    setText(note.nodeID, plain)
+                } catch (e: Exception) {
+                    toast(R.string.failed)
+                }
+            }
             .show()
     } catch (e: Exception) {
         toast(R.string.wrong_pin)
@@ -134,6 +168,7 @@ fun MainActivity.purge(id: Int) {
     db.delete(id)
     photos(id).forEach { it.delete() }
     audioFile(id).delete()
+    historyFile(id).delete()
     setFolder(id, "")
     getSharedPreferences("reminders", 0).edit().remove("$id").apply()
     getSharedPreferences("trashed", 0).edit().remove("$id").apply()

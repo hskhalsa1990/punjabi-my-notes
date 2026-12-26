@@ -48,6 +48,19 @@ class AddNotes : AppCompatActivity() {
             override fun afterTextChanged(s: Editable) {}
         })
         count()
+        // A tap on [ ] at the start of a line ticks it
+        etDes.setOnTouchListener { _, e ->
+            if (e.action != android.view.MotionEvent.ACTION_UP) false else {
+                val at = etDes.getOffsetForPosition(e.x, e.y)
+                val text = etDes.text.toString()
+                val start = text.lastIndexOf('\n', at - 1) + 1
+                val tick = text.startsWith("[ ]", start)
+                if (at - start <= 3 && (tick || text.startsWith("[x]", start))) {
+                    etDes.text.replace(start, start + 3, if (tick) "[x]" else "[ ]")
+                    true
+                } else false
+            }
+        }
     }
 
     private var lastSaved = ""
@@ -71,7 +84,9 @@ class AddNotes : AppCompatActivity() {
     fun buItalic(view: View) = wrap("~")
     fun buMark(view: View) = wrap("==")
     fun buBullet(view: View) {
-        etDes.text.insert(etDes.selectionStart, "\n• ")
+        AlertDialog.Builder(this).setItems(arrayOf("•", "[ ]")) { _, w ->
+            etDes.text.insert(etDes.selectionStart, if (w == 0) "\n• " else "\n[ ] ")
+        }.show()
     }
 
     fun buTemplate(view: View) {
@@ -97,9 +112,19 @@ class AddNotes : AppCompatActivity() {
         outState.putInt("ID", id)
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (id != 0 && mustLock()) {
+            unlocked = false
+            finish()
+        }
+    }
+
     // Autosave whenever the screen is left
     override fun onPause() {
         save()
+        markLeft()
+        updateWidgets()
         super.onPause()
     }
 
@@ -117,7 +142,10 @@ class AddNotes : AppCompatActivity() {
         val saved = if (id == 0) {
             id = db.insert(values).toInt()
             id > 0
-        } else db.update(id, values) > 0
+        } else {
+            db.search("", false).find { it.nodeID == id }?.let { keepVersion(it) }
+            db.update(id, values) > 0
+        }
         db.close()
         if (id < 0) id = 0
         if (saved) lastSaved = current()

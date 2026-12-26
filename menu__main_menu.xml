@@ -33,4 +33,7 @@
     <item android:id="@+id/autoBackup" android:title="@string/autoBackup" app:showAsAction="never" />
     <item android:id="@+id/folders" android:title="@string/folders" app:showAsAction="never" />
     <item android:id="@+id/select" android:title="@string/select" app:showAsAction="never" />
+    <item android:id="@+id/reminders" android:title="@string/reminders_list" app:showAsAction="never" />
+    <item android:id="@+id/grid" android:title="@string/grid" app:showAsAction="never" />
+    <item android:id="@+id/backupPassword" android:title="@string/backup_password" app:showAsAction="never" />
 </menu>

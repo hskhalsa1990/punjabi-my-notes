@@ -78,4 +78,18 @@
 <string name="words">%1$d mots, %2$d caractères</string>
 <string-array name="template_names"><item>Courses</item><item>Journal</item><item>Dépenses</item></string-array>
 <string-array name="template_bodies"><item>[ ] Lait\n[ ] Légumes\n[ ] Farine</item><item>Aujourd’hui :\n\nDe bien :\n\nDemain :</item><item>Lait 0\nTransport 0\nAutre 0</item></string-array>
+    <string name="reminders_list">Rappels</string>
+    <string name="no_reminders">Aucun rappel</string>
+    <string name="change_time">Changer l’heure</string>
+    <string name="cancel_reminder">Annuler le rappel</string>
+    <string name="new_note">+ Nouvelle note</string>
+    <string name="delete_original">Photo enregistrée dans la note. Supprimer l’original du téléphone ? Action irréversible.</string>
+    <string name="keep">Garder</string>
+    <string name="delete_manually">Suppression impossible. Supprimez-la depuis la galerie.</string>
+    <string name="camera">Prendre une photo (appli)</string>
+    <string name="backup_password">Mot de passe de sauvegarde</string>
+    <string name="weak_backup">Au moins 6 caractères</string>
+    <string name="history">Historique</string>
+    <string name="no_history">Aucune ancienne version</string>
+    <string name="grid">1 ou 2 colonnes</string>
 </resources>

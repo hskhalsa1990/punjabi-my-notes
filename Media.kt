@@ -27,15 +27,17 @@ fun Context.audioFile(id: Int) = File(filesDir, "audio_$id")
 
 fun MainActivity.media(note: Note) {
     pendingId = note.nodeID
-    val items = arrayOf(R.string.add_photo, R.string.view_photo, R.string.record, R.string.play, R.string.draw)
+    val items = arrayOf(R.string.add_photo, R.string.view_photo, R.string.record, R.string.play, R.string.draw, R.string.camera)
     AlertDialog.Builder(this)
         .setItems(items.map { getString(it) }.toTypedArray()) { _, w ->
             try {
                 when (w) {
-                    0 -> startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).setType("image/*"), PICK_PHOTO)
+                    0 -> startActivityForResult(Intent(if (Build.VERSION.SDK_INT >= 19) Intent.ACTION_OPEN_DOCUMENT
+                        else Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), PICK_PHOTO)
                     1 -> showPhoto(note.nodeID)
                     2 -> startActivityForResult(Intent(MediaStore.Audio.Media.RECORD_SOUND_ACTION), PICK_AUDIO)
                     4 -> draw(note.nodeID)
+                    5 -> takePhoto()
                     else -> {
                         val player = MediaPlayer()
                         player.setDataSource(audioFile(note.nodeID).path)
@@ -83,15 +85,34 @@ private fun MainActivity.showPhoto(id: Int) {
     AlertDialog.Builder(this).setView(scroll).show()
 }
 
-fun MainActivity.saveAttachment(uri: Uri, target: File) {
-    try {
+fun MainActivity.saveAttachment(uri: Uri, target: File): Boolean {
+    return try {
         contentResolver.openInputStream(uri)!!.use { input ->
             target.outputStream().use { input.copyTo(it) }
         }
         toast(R.string.done)
+        target.length() > 0
     } catch (e: Exception) {
+        target.delete()
         toast(R.string.failed)
+        false
     }
+}
+
+// The copy in the app can be locked; the gallery original cannot, so offer to delete it
+fun MainActivity.offerDeleteOriginal(uri: Uri) {
+    if (Build.VERSION.SDK_INT < 19) return
+    AlertDialog.Builder(this).setMessage(R.string.delete_original)
+        .setPositiveButton(R.string.delete) { _, _ ->
+            val deleted = try {
+                android.provider.DocumentsContract.deleteDocument(contentResolver, uri)
+            } catch (e: Exception) {
+                false
+            }
+            toast(if (deleted) R.string.done else R.string.delete_manually)
+        }
+        .setNegativeButton(R.string.keep, null)
+        .show()
 }
 
 fun MainActivity.pickPdf(note: Note) {
@@ -164,5 +185,52 @@ class BootReceiver : BroadcastReceiver() {
             // A time already passed fires right away
             scheduleReminder(context, id.toInt(), parts[0].toLong(), parts[1].toInt())
         }
+    }
+}
+
+const val TAKE_PHOTO = 7
+
+private fun Context.cameraFile() = File(cacheDir, "camera.jpg")
+
+// The camera writes into the app's own folder, not the gallery
+private fun MainActivity.takePhoto() {
+    getSharedPreferences("app", 0).edit().putInt("cameraId", pendingId).apply()
+    cameraFile().delete()
+    val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.files", cameraFile())
+    val i = Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, uri)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+    i.clipData = android.content.ClipData.newRawUri("", uri)
+    startActivityForResult(i, TAKE_PHOTO)
+}
+
+// Shrinks the photo and applies the camera's rotation
+fun MainActivity.keepPhoto() {
+    val source = cameraFile()
+    try {
+        val options = BitmapFactory.Options()
+        options.inJustDecodeBounds = true
+        BitmapFactory.decodeFile(source.path, options)
+        options.inSampleSize = maxOf(1, maxOf(options.outWidth, options.outHeight) / 2000)
+        options.inJustDecodeBounds = false
+        var bitmap = BitmapFactory.decodeFile(source.path, options)!!
+        val turn = when (android.media.ExifInterface(source.path)
+            .getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1)) {
+            3 -> 180f
+            6 -> 90f
+            8 -> 270f
+            else -> 0f
+        }
+        val matrix = android.graphics.Matrix()
+        matrix.postRotate(turn)
+        bitmap = android.graphics.Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+        val id = getSharedPreferences("app", 0).getInt("cameraId", 0)
+        File(filesDir, "photo_${id}_${System.currentTimeMillis()}").outputStream().use {
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it)
+        }
+        toast(R.string.done)
+    } catch (e: Throwable) {
+        toast(R.string.failed)
+    } finally {
+        source.delete()
     }
 }
