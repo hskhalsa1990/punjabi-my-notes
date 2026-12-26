@@ -1,0 +1,33 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Arrange flat files into Android folders
+        run: |
+          mkdir -p src/main/java
+          cp AndroidManifest.xml src/main/
+          cp *.kt src/main/java/
+          for f in *__*; do
+            dir="src/main/res/${f%%__*}"
+            mkdir -p "$dir"
+            cp "$f" "$dir/${f#*__}"
+          done
+      - name: Build
+        run: |
+          wget -q https://services.gradle.org/distributions/gradle-5.1.1-bin.zip
+          unzip -q gradle-5.1.1-bin.zip -d "$HOME"
+          "$HOME/gradle-5.1.1/bin/gradle" assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MyNotes-APK
+          path: build/outputs/apk/debug/*.apk
