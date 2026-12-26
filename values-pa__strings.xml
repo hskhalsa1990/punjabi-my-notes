@@ -52,4 +52,11 @@
 <string name="phone_language">ਫ਼ੋਨ ਦੀ ਭਾਸ਼ਾ</string>
 <string name="no_voice">ਇਹ ਆਵਾਜ਼ ਫ਼ੋਨ ਵਿੱਚ ਉਪਲਬਧ ਨਹੀਂ</string>
 <string-array name="size_names"><item>ਛੋਟੇ</item><item>ਦਰਮਿਆਨੇ</item><item>ਵੱਡੇ</item><item>ਬਹੁਤ ਵੱਡੇ</item></string-array>
+<string name="new_note">ਨਵਾਂ ਨੋਟ</string>
+<string name="undo">ਵਾਪਸ</string>
+<string name="redo">ਮੁੜ ਕਰੋ</string>
+<string name="draw">ਡਰਾਇੰਗ ਬਣਾਓ</string>
+<string name="total">ਕੁੱਲ ਜੋੜ</string>
+<string name="calendar">ਕੈਲੰਡਰ</string>
+<string name="autoBackup">ਹਫ਼ਤਾਵਾਰੀ ਬੈਕਅੱਪ ਫੋਲਡਰ</string>
 </resources>

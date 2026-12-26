@@ -58,4 +58,11 @@
 <string name="phone_language">Langue du téléphone</string>
 <string name="no_voice">Cette voix n’est pas disponible</string>
 <string-array name="size_names"><item>Petit</item><item>Moyen</item><item>Grand</item><item>Très grand</item></string-array>
+<string name="new_note">Nouvelle note</string>
+<string name="undo">Annuler</string>
+<string name="redo">Rétablir</string>
+<string name="draw">Dessiner</string>
+<string name="total">Total</string>
+<string name="calendar">Calendrier</string>
+<string name="autoBackup">Dossier de sauvegarde</string>
 </resources>

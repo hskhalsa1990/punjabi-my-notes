@@ -58,6 +58,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         loadNotes()
+        autoBackup()
     }
 
     override fun onDestroy() {
@@ -107,6 +108,8 @@ class MainActivity : AppCompatActivity() {
             R.id.restoreFile -> pickBackupFile(false)
             R.id.tags -> pickTag { query = it; loadNotes() }
             R.id.lock -> setPin()
+            R.id.calendar -> showCalendar()
+            R.id.autoBackup -> chooseBackupFolder()
             R.id.language -> chooseLanguage()
             R.id.dark -> {
                 val prefs = getSharedPreferences("app", 0)
@@ -118,7 +121,7 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
-    private fun edit(note: Note) {
+    fun edit(note: Note) {
         val intent = Intent(this, AddNotes::class.java)
         intent.putExtra("ID", note.nodeID)
         intent.putExtra("name", note.nodeName)
@@ -155,7 +158,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showActions(note: Note) {
         val ids = if (showTrash) intArrayOf(R.string.restore, R.string.delete)
-        else intArrayOf(if (note.pinned) R.string.unpin else R.string.pin, R.string.color, R.string.share, R.string.checklist, R.string.reminder, R.string.media, R.string.pdf)
+        else intArrayOf(if (note.pinned) R.string.unpin else R.string.pin, R.string.color, R.string.share, R.string.checklist, R.string.reminder, R.string.media, R.string.pdf, R.string.total)
         AlertDialog.Builder(this)
             .setItems(ids.map { getString(it) }.toTypedArray()) { _, which ->
                 when (ids[which]) {
@@ -167,6 +170,7 @@ class MainActivity : AppCompatActivity() {
                     R.string.reminder -> remind(note)
                     R.string.media -> media(note)
                     R.string.pdf -> pickPdf(note)
+                    R.string.total -> showTotal(note)
                     else -> togglePin(note)
                 }
             }
@@ -217,6 +221,7 @@ class MainActivity : AppCompatActivity() {
         if (requestCode == PICK_PHOTO) saveAttachment(uri, java.io.File(filesDir, "photo_${pendingId}_${System.currentTimeMillis()}"))
         if (requestCode == PICK_AUDIO) saveAttachment(uri, audioFile(pendingId))
         if (requestCode == PICK_PDF) writePdf(uri)
+        if (requestCode == PICK_FOLDER) setBackupFolder(uri)
     }
 
     inner class NotesAdapter : BaseAdapter() {

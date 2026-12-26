@@ -27,7 +27,7 @@ fun Context.audioFile(id: Int) = File(filesDir, "audio_$id")
 
 fun MainActivity.media(note: Note) {
     pendingId = note.nodeID
-    val items = arrayOf(R.string.add_photo, R.string.view_photo, R.string.record, R.string.play)
+    val items = arrayOf(R.string.add_photo, R.string.view_photo, R.string.record, R.string.play, R.string.draw)
     AlertDialog.Builder(this)
         .setItems(items.map { getString(it) }.toTypedArray()) { _, w ->
             try {
@@ -35,6 +35,7 @@ fun MainActivity.media(note: Note) {
                     0 -> startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).setType("image/*"), PICK_PHOTO)
                     1 -> showPhoto(note.nodeID)
                     2 -> startActivityForResult(Intent(MediaStore.Audio.Media.RECORD_SOUND_ACTION), PICK_AUDIO)
+                    4 -> draw(note.nodeID)
                     else -> {
                         val player = MediaPlayer()
                         player.setDataSource(audioFile(note.nodeID).path)

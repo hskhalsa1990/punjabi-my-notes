@@ -36,10 +36,21 @@ class AddNotes : AppCompatActivity() {
             etTitle.setText(intent.getStringExtra("name"))
             etDes.setText(intent.getStringExtra("des"))
         }
-        lastSaved = if (savedInstanceState == null) current() else ""
+        lastSaved = if (savedInstanceState == null && id != 0) current() else ""
+        history = History(etDes)
+        etDes.addTextChangedListener(history)
     }
 
     private var lastSaved = ""
+    private lateinit var history: History
+
+    fun buUndo(view: View) {
+        history.undo()
+    }
+
+    fun buRedo(view: View) {
+        history.redo()
+    }
 
     private fun current() = etTitle.text.toString().trim() + "\u0000" + etDes.text.toString().trim()
 
