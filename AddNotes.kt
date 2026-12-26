@@ -7,8 +7,9 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.text.Spanned
 import android.text.style.BackgroundColorSpan
-import android.text.style.ForegroundColorSpan
-import android.text.style.RelativeSizeSpan
+import android.text.style.ReplacementSpan
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.text.style.StyleSpan
 import android.graphics.Typeface
 import android.widget.TextView
@@ -105,10 +106,10 @@ class AddNotes : AppCompatActivity() {
         }
     }
 
-    // Shows bold, italic and highlight while typing; the marks stay small and grey
+    // Shows bold, italic and highlight while typing; the marks are hidden
     private fun style(s: Editable) {
         s.getSpans(0, s.length, Any::class.java)
-            .filter { it is Bold || it is Mark || it is Faint || it is Small }
+            .filter { it is Bold || it is Mark || it is Hide }
             .forEach { s.removeSpan(it) }
         for ((pattern, kind) in listOf("\\*\\*(.+?)\\*\\*" to 0, "~(.+?)~" to 1, "==(.+?)==" to 2)) {
             Regex(pattern).findAll(s).forEach { m ->
@@ -118,8 +119,7 @@ class AddNotes : AppCompatActivity() {
                 val look: Any = if (kind == 2) Mark() else Bold(if (kind == 0) Typeface.BOLD else Typeface.ITALIC)
                 s.setSpan(look, start + n, end - n, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 for (at in intArrayOf(start, end - n)) {
-                    s.setSpan(Faint(), at, at + n, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    s.setSpan(Small(), at, at + n, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    s.setSpan(Hide(), at, at + n, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
             }
         }
@@ -127,8 +127,12 @@ class AddNotes : AppCompatActivity() {
 
     private class Bold(kind: Int) : StyleSpan(kind)
     private class Mark : BackgroundColorSpan(0x66FFC107)
-    private class Faint : ForegroundColorSpan(0x99888888.toInt())
-    private class Small : RelativeSizeSpan(0.6f)
+    // Takes no space and draws nothing
+    private class Hide : ReplacementSpan() {
+        override fun getSize(p: Paint, t: CharSequence, start: Int, end: Int, fm: Paint.FontMetricsInt?) = 0
+        override fun draw(c: Canvas, t: CharSequence, start: Int, end: Int, x: Float,
+                          top: Int, y: Int, bottom: Int, p: Paint) {}
+    }
 
     fun buBold(view: View) = wrap("**")
     fun buItalic(view: View) = wrap("~")

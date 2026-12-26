@@ -19,3 +19,6 @@
 
 # MyNotes 3.1
 - Format buttons work on the selection or current word; styles show in the editor
+
+# MyNotes 3.2
+- Formatting marks are hidden in the editor
