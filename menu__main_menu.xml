@@ -39,4 +39,5 @@
     <item android:id="@+id/archive" android:title="@string/archive_list" app:showAsAction="never" />
     <item android:id="@+id/exportNotes" android:title="@string/export_notes" app:showAsAction="never" />
     <item android:id="@+id/importNotes" android:title="@string/import_notes" app:showAsAction="never" />
+    <item android:id="@+id/emptyTrash" android:title="@string/empty_trash" app:showAsAction="never" />
 </menu>

@@ -93,4 +93,7 @@
     <string name="export_notes">MD / TXT export</string>
     <string name="import_notes">MD / TXT import</string>
     <string name="select_text">ਪਹਿਲਾਂ ਕੁਝ text select ਕਰੋ</string>
+    <string name="empty_trash">Trash ਖਾਲੀ ਕਰੋ</string>
+    <string name="confirm_empty">Trash ਦੇ ਸਾਰੇ ਨੋਟ ਪੱਕੇ delete ਕਰੀਏ?</string>
+    <string name="link_missing">ਇਸ ਨਾਂ ਦਾ ਖੁੱਲ੍ਹਣ ਵਾਲਾ ਨੋਟ ਨਹੀਂ</string>
 </resources>

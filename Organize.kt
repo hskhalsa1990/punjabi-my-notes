@@ -210,7 +210,7 @@ private fun MainActivity.actOn(chosen: List<Note>) {
             }.show()
             else -> {
                 val text = chosen.filter { !isSecret(it) }
-                    .joinToString("\n\n---\n\n") { it.nodeName + "\n" + it.nodeDes }
+                    .joinToString("\n\n---\n\n") { it.nodeName + "\n" + format(it.nodeDes).toString() }
                 val send = android.content.Intent(android.content.Intent.ACTION_SEND)
                 send.type = "text/plain"
                 send.putExtra(android.content.Intent.EXTRA_TEXT, text)

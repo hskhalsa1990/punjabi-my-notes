@@ -131,7 +131,7 @@ fun MainActivity.writePdf(uri: Uri) {
     try {
         val paint = TextPaint()
         paint.textSize = 14f
-        val text = note.nodeName + "\n\n" + note.nodeDes
+        val text = note.nodeName + "\n\n" + format(note.nodeDes).toString()
         val layout = StaticLayout(text, paint, 515, Layout.Alignment.ALIGN_NORMAL, 1f, 0f, false)
         val pdf = PdfDocument()
         var line = 0

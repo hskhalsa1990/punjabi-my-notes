@@ -66,9 +66,25 @@ class AddNotes : AppCompatActivity() {
                 if (at - start <= 3 && (tick || text.startsWith("[x]", start))) {
                     etDes.text.replace(start, start + 3, if (tick) "[x]" else "[ ]")
                     true
-                } else false
+                } else openLink(text, at)
             }
         }
+    }
+
+    // Tapping the name inside [[ ]] opens that note
+    private fun openLink(text: String, at: Int): Boolean {
+        val link = Regex("\\[\\[(.+?)\\]\\]").findAll(text)
+            .find { at > it.range.first + 1 && at < it.range.last - 1 } ?: return false
+        val db = DbManager(this)
+        val note = db.search("", false).find { it.nodeName.equals(link.groupValues[1].trim(), true) }
+        db.close()
+        if (note == null || isSecret(note)) {
+            Toast.makeText(this, R.string.link_missing, Toast.LENGTH_SHORT).show()
+        } else if (note.nodeID != id) {
+            startActivity(Intent(this, AddNotes::class.java).putExtra("ID", note.nodeID)
+                .putExtra("name", note.nodeName).putExtra("des", note.nodeDes))
+        }
+        return true
     }
 
     private var lastSaved = ""
@@ -109,8 +125,11 @@ class AddNotes : AppCompatActivity() {
     // Shows bold, italic and highlight while typing; the marks are hidden
     private fun style(s: Editable) {
         s.getSpans(0, s.length, Any::class.java)
-            .filter { it is Bold || it is Mark || it is Hide }
+            .filter { it is Bold || it is Mark || it is Hide || it is Link }
             .forEach { s.removeSpan(it) }
+        Regex("\\[\\[(.+?)\\]\\]").findAll(s).forEach {
+            s.setSpan(Link(), it.range.first + 2, it.range.last - 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
         for ((pattern, kind) in listOf("\\*\\*(.+?)\\*\\*" to 0, "~(.+?)~" to 1, "==(.+?)==" to 2)) {
             Regex(pattern).findAll(s).forEach { m ->
                 val n = if (kind == 1) 1 else 2
@@ -125,6 +144,7 @@ class AddNotes : AppCompatActivity() {
         }
     }
 
+    private class Link : android.text.style.UnderlineSpan()
     private class Bold(kind: Int) : StyleSpan(kind)
     private class Mark : BackgroundColorSpan(0x66FFC107)
     // Takes no space and draws nothing
@@ -231,7 +251,7 @@ class AddNotes : AppCompatActivity() {
 
     // Read the note aloud; pressing again stops it
     fun buRead(view: View) {
-        val text = (etTitle.text.toString() + ". " + etDes.text.toString()).trim()
+        val text = (etTitle.text.toString() + ". " + format(etDes.text.toString()).toString()).trim()
         val engine = tts
         if (engine != null) {
             if (engine.isSpeaking) engine.stop() else read(text)

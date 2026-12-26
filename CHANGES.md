@@ -22,3 +22,6 @@
 
 # MyNotes 3.2
 - Formatting marks are hidden in the editor
+
+# MyNotes 3.3
+- Clean share, PDF and listen; Undo after swipe; Empty Trash; Quick Settings tile; [[note links]]

@@ -99,4 +99,7 @@
     <string name="export_notes">Exporter MD / TXT</string>
     <string name="import_notes">Importer MD / TXT</string>
     <string name="select_text">Sélectionnez d’abord du texte</string>
+    <string name="empty_trash">Vider la corbeille</string>
+    <string name="confirm_empty">Supprimer définitivement toutes les notes ?</string>
+    <string name="link_missing">Aucune note ouvrable avec ce titre</string>
 </resources>

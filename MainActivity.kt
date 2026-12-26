@@ -127,6 +127,7 @@ class MainActivity : AppCompatActivity() {
                 switched()
             }
             R.id.exportNotes -> exportNotes()
+            R.id.emptyTrash -> emptyTrash()
             R.id.importNotes -> importNotes()
             R.id.backup -> backup()
             R.id.saveFile -> pickBackupFile(true)
@@ -165,8 +166,11 @@ class MainActivity : AppCompatActivity() {
     private fun toggleArchive(note: Note) {
         val archive = !isArchived(note.nodeID)
         setArchived(note.nodeID, archive)
-        Toast.makeText(this, if (archive) R.string.archived else R.string.unarchived, Toast.LENGTH_SHORT).show()
         loadNotes()
+        undoBar(if (archive) R.string.archived else R.string.unarchived) {
+            setArchived(note.nodeID, !archive)
+            loadNotes()
+        }
     }
 
     // Swipe right pins, swipe left archives; taps and long presses work as before
@@ -194,12 +198,42 @@ class MainActivity : AppCompatActivity() {
                     if (!showTrash && sideways && Math.abs(dx) > far) {
                         v.isPressed = false
                         v.cancelLongPress()
-                        if (dx > 0) togglePin(note) else toggleArchive(note)
+                        if (dx > 0) {
+                            togglePin(note)
+                            undoBar(if (note.pinned) R.string.unpin else R.string.pin) {
+                                togglePin(note.copy(pinned = !note.pinned))
+                            }
+                        } else toggleArchive(note)
                         true
                     } else false
                 else -> false
             }
         }
+    }
+
+    private fun undoBar(message: Int, undo: () -> Unit) {
+        com.google.android.material.snackbar.Snackbar
+            .make(findViewById<View>(android.R.id.content), message, 5000)
+            .setAction(R.string.undo) { undo() }
+            .show()
+    }
+
+    // 3: deletes everything in the trash, after asking
+    private fun emptyTrash() {
+        val trash = db.search("", false, true)
+        if (trash.isEmpty()) {
+            Toast.makeText(this, R.string.no_notes, Toast.LENGTH_SHORT).show()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.empty_trash)
+            .setMessage(R.string.confirm_empty)
+            .setPositiveButton(R.string.delete) { _, _ ->
+                trash.forEach { purge(it.nodeID) }
+                loadNotes()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     fun edit(note: Note) {
@@ -301,7 +335,7 @@ class MainActivity : AppCompatActivity() {
         val send = Intent(Intent.ACTION_SEND)
         send.type = "text/plain"
         send.putExtra(Intent.EXTRA_TEXT,
-            all.joinToString("\n\n---\n\n") { it.nodeName + "\n" + it.nodeDes })
+            all.joinToString("\n\n---\n\n") { it.nodeName + "\n" + format(it.nodeDes).toString() })
         startActivity(Intent.createChooser(send, getString(R.string.backup)))
     }
 
@@ -316,7 +350,7 @@ class MainActivity : AppCompatActivity() {
         val send = Intent(Intent.ACTION_SEND)
         send.type = "text/plain"
         send.putExtra(Intent.EXTRA_SUBJECT, note.nodeName)
-        send.putExtra(Intent.EXTRA_TEXT, note.nodeName + "\n\n" + note.nodeDes)
+        send.putExtra(Intent.EXTRA_TEXT, note.nodeName + "\n\n" + format(note.nodeDes).toString())
         startActivity(Intent.createChooser(send, getString(R.string.share)))
     }
 
