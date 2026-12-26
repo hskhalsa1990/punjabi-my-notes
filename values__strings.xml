@@ -98,4 +98,5 @@
     <string name="unarchived">Back in notes</string>
     <string name="export_notes">Export MD / TXT</string>
     <string name="import_notes">Import MD / TXT</string>
+    <string name="select_text">Select some text first</string>
 </resources>

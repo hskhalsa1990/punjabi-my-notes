@@ -16,3 +16,6 @@
 
 # MyNotes 3.0
 - Material design, new colours; updated build tools and libraries; Android 5.0 or newer
+
+# MyNotes 3.1
+- Format buttons work on the selection or current word; styles show in the editor

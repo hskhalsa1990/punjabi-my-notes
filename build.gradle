@@ -17,8 +17,8 @@ android {
         applicationId "com.hussein.nodesapp"
         minSdkVersion 21
         targetSdkVersion 29
-        versionCode 9
-        versionName "3.0"
+        versionCode 10
+        versionName "3.1"
     }
     // Key and password come from the environment, never from the repo
     def keyPath = System.getenv("KEYSTORE_FILE")

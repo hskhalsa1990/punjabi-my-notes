@@ -98,4 +98,5 @@
     <string name="unarchived">Restaurée</string>
     <string name="export_notes">Exporter MD / TXT</string>
     <string name="import_notes">Importer MD / TXT</string>
+    <string name="select_text">Sélectionnez d’abord du texte</string>
 </resources>
