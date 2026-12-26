@@ -10,3 +10,9 @@
 
 # MyNotes 2.3
 - In-app camera, password encrypted backup, tap to tick checklists, note history, 1/2 column view
+
+# MyNotes 2.4
+- Archive, swipe actions, Markdown/TXT import and export, search highlight
+
+# MyNotes 3.0
+- Material design, new colours; updated build tools and libraries; Android 5.0 or newer

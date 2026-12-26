@@ -50,6 +50,7 @@ fun MainActivity.writeBackup(uri: Uri) {
             all.put(JSONObject().put("ID", it.nodeID).put("Title", it.nodeName)
                 .put("Description", it.nodeDes).put("Pinned", if (it.pinned) 1 else 0)
                 .put("Folder", folderOf(it.nodeID)).put("Color", it.color).put("Updated", it.updated)
+                .put("Archived", isArchived(it.nodeID))
                 .put("Reminder", getSharedPreferences("reminders", 0).getString("${it.nodeID}", "")))
             files.addAll(photos(it.nodeID))
             if (audioFile(it.nodeID).exists()) files.add(audioFile(it.nodeID))
@@ -119,6 +120,7 @@ private fun MainActivity.readZip(data: ByteArray) {
                         }
                         ids[o.getString("ID")] = newId
                         restoreReminder(newId, o.optString("Reminder"))
+                        if (o.optBoolean("Archived")) setArchived(newId, true)
                     }
                 } else {
                     // Only names like photo_5_123 or audio_5 are accepted

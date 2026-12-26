@@ -31,6 +31,8 @@ class MainActivity : AppCompatActivity() {
     private var sortByTitle = false
     private var showTrash = false
     private var folder = ""
+    private var showArchive = false
+    private var menuRef: Menu? = null
     val colorValues = intArrayOf(
         0, 0xFFFFF59D.toInt(), 0xFFC8E6C9.toInt(), 0xFFBBDEFB.toInt(), 0xFFF8BBD0.toInt()
     )
@@ -83,14 +85,16 @@ class MainActivity : AppCompatActivity() {
     fun loadNotes() {
         notes = db.search(query, sortByTitle, showTrash)
             .filter { folder.isEmpty() || folderOf(it.nodeID) == folder }
+            .filter { showTrash || isArchived(it.nodeID) == showArchive }
         adapter.notifyDataSetChanged()
         val empty = findViewById<android.widget.TextView>(R.id.tvEmpty)
         empty.visibility = if (notes.isEmpty()) View.VISIBLE else View.GONE
-        empty.setText(if (showTrash || query.isNotEmpty()) R.string.no_notes else R.string.empty_hint)
+        empty.setText(if (showTrash || showArchive || query.isNotEmpty()) R.string.no_notes else R.string.empty_hint)
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.main_menu, menu)
+        menuRef = menu
         val search = menu.findItem(R.id.app_bar_search).actionView as SearchView
         search.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(text: String): Boolean = true
@@ -104,8 +108,8 @@ class MainActivity : AppCompatActivity() {
         return super.onCreateOptionsMenu(menu)
     }
 
-    override fun onOptionsItemSelected(item: MenuItem?): Boolean {
-        when (item?.itemId) {
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        when (item.itemId) {
             R.id.sortNotes -> {
                 sortByTitle = !sortByTitle
                 getPreferences(Context.MODE_PRIVATE).edit()
@@ -114,10 +118,16 @@ class MainActivity : AppCompatActivity() {
             }
             R.id.trash -> {
                 showTrash = !showTrash
-                item.setTitle(if (showTrash) R.string.all_notes else R.string.trash)
-                setTitle(if (showTrash) R.string.trash else R.string.app_name)
-                loadNotes()
+                showArchive = false
+                switched()
             }
+            R.id.archive -> {
+                showArchive = !showArchive
+                showTrash = false
+                switched()
+            }
+            R.id.exportNotes -> exportNotes()
+            R.id.importNotes -> importNotes()
             R.id.backup -> backup()
             R.id.saveFile -> pickBackupFile(true)
             R.id.restoreFile -> pickBackupFile(false)
@@ -143,6 +153,53 @@ class MainActivity : AppCompatActivity() {
             else -> return super.onOptionsItemSelected(item)
         }
         return true
+    }
+
+    private fun switched() {
+        menuRef?.findItem(R.id.trash)?.setTitle(if (showTrash) R.string.all_notes else R.string.trash)
+        menuRef?.findItem(R.id.archive)?.setTitle(if (showArchive) R.string.all_notes else R.string.archive_list)
+        setTitle(if (showTrash) R.string.trash else if (showArchive) R.string.archive_list else R.string.app_name)
+        loadNotes()
+    }
+
+    private fun toggleArchive(note: Note) {
+        val archive = !isArchived(note.nodeID)
+        setArchived(note.nodeID, archive)
+        Toast.makeText(this, if (archive) R.string.archived else R.string.unarchived, Toast.LENGTH_SHORT).show()
+        loadNotes()
+    }
+
+    // Swipe right pins, swipe left archives; taps and long presses work as before
+    private fun swipe(view: View, note: Note) {
+        var x = 0f
+        var y = 0f
+        view.setOnTouchListener { v, e ->
+            val dx = e.x - x
+            val sideways = Math.abs(dx) > 2 * Math.abs(e.y - y)
+            val far = 70 * resources.displayMetrics.density
+            when (e.action) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    x = e.x
+                    y = e.y
+                    false
+                }
+                android.view.MotionEvent.ACTION_MOVE -> {
+                    if (sideways && Math.abs(dx) > far / 3) {
+                        v.parent.requestDisallowInterceptTouchEvent(true)
+                        v.cancelLongPress()
+                    }
+                    false
+                }
+                android.view.MotionEvent.ACTION_UP ->
+                    if (!showTrash && sideways && Math.abs(dx) > far) {
+                        v.isPressed = false
+                        v.cancelLongPress()
+                        if (dx > 0) togglePin(note) else toggleArchive(note)
+                        true
+                    } else false
+                else -> false
+            }
+        }
     }
 
     fun edit(note: Note) {
@@ -191,18 +248,21 @@ class MainActivity : AppCompatActivity() {
         // A locked note offers only actions that do not touch its text
         if (!showTrash && isSecret(note)) {
             val items = arrayOf(getString(R.string.unlock_note),
-                getString(if (note.pinned) R.string.unpin else R.string.pin), getString(R.string.move_folder))
+                getString(if (note.pinned) R.string.unpin else R.string.pin), getString(R.string.move_folder),
+                getString(if (isArchived(note.nodeID)) R.string.unarchive else R.string.archive))
             AlertDialog.Builder(this).setItems(items) { _, w ->
                 when (w) {
                     0 -> openSecret(note)
                     1 -> togglePin(note)
-                    else -> moveToFolder(note)
+                    2 -> moveToFolder(note)
+                    else -> toggleArchive(note)
                 }
             }.show()
             return
         }
         val ids = if (showTrash) intArrayOf(R.string.restore, R.string.delete)
-        else intArrayOf(if (note.pinned) R.string.unpin else R.string.pin, R.string.color, R.string.share, R.string.checklist, R.string.reminder, R.string.media, R.string.pdf, R.string.total, R.string.move_folder, R.string.lock_note, R.string.history)
+        else intArrayOf(if (note.pinned) R.string.unpin else R.string.pin, R.string.color, R.string.share, R.string.checklist, R.string.reminder, R.string.media, R.string.pdf, R.string.total, R.string.move_folder, R.string.lock_note, R.string.history,
+            if (isArchived(note.nodeID)) R.string.unarchive else R.string.archive)
         AlertDialog.Builder(this)
             .setItems(ids.map { getString(it) }.toTypedArray()) { _, which ->
                 when (ids[which]) {
@@ -218,6 +278,7 @@ class MainActivity : AppCompatActivity() {
                     R.string.move_folder -> moveToFolder(note)
                     R.string.lock_note -> lockNote(note)
                     R.string.history -> showHistory(note)
+                    R.string.archive, R.string.unarchive -> toggleArchive(note)
                     else -> togglePin(note)
                 }
             }
@@ -268,6 +329,8 @@ class MainActivity : AppCompatActivity() {
         val uri = data?.data ?: return
         if (resultCode != RESULT_OK) return
         if (requestCode == PICK_SAVE) writeBackup(uri)
+        if (requestCode == PICK_EXPORT) writeExport(uri)
+        if (requestCode == PICK_IMPORT) readImport(uri)
         if (requestCode == PICK_RESTORE) readBackup(uri)
         if (requestCode == PICK_PHOTO &&
             saveAttachment(uri, java.io.File(filesDir, "photo_${pendingId}_${System.currentTimeMillis()}"))) offerDeleteOriginal(uri)
@@ -284,8 +347,8 @@ class MainActivity : AppCompatActivity() {
         override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
             val view = convertView ?: layoutInflater.inflate(R.layout.ticcket, parent, false)
             val note = notes[position]
-            view.tvTitle.text = if (note.pinned) "\uD83D\uDCCC " + note.nodeName else note.nodeName
-            view.tvDes.text = if (isSecret(note)) "🔒" else format(note.nodeDes)
+            view.tvTitle.text = highlight(if (note.pinned) "\uD83D\uDCCC " + note.nodeName else note.nodeName, query)
+            view.tvDes.text = if (isSecret(note)) "🔒" else highlight(snippet(format(note.nodeDes), query), query)
             // Notes saved by the old version have no date
             view.tvDate.text = if (note.updated == 0L) "" else
                 DateFormat.getMediumDateFormat(this@MainActivity).format(Date(note.updated))
@@ -304,6 +367,7 @@ class MainActivity : AppCompatActivity() {
                 showActions(note)
                 true
             }
+            swipe(view, note)
             return view
         }
     }

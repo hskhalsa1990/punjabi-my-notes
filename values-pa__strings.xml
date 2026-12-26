@@ -85,4 +85,11 @@
     <string name="history">ਨੋਟ history</string>
     <string name="no_history">ਕੋਈ ਪੁਰਾਣਾ version ਨਹੀਂ</string>
     <string name="grid">1 ਜਾਂ 2 columns</string>
+    <string name="archive_list">Archive ਕੀਤੇ ਨੋਟ</string>
+    <string name="archive">Archive ਕਰੋ</string>
+    <string name="unarchive">Archive ਤੋਂ ਕੱਢੋ</string>
+    <string name="archived">Archive ਵਿੱਚ ਗਿਆ</string>
+    <string name="unarchived">ਨੋਟਾਂ ਵਿੱਚ ਵਾਪਸ ਆਇਆ</string>
+    <string name="export_notes">MD / TXT export</string>
+    <string name="import_notes">MD / TXT import</string>
 </resources>

@@ -91,4 +91,11 @@
     <string name="history">Historique</string>
     <string name="no_history">Aucune ancienne version</string>
     <string name="grid">1 ou 2 colonnes</string>
+    <string name="archive_list">Notes archivées</string>
+    <string name="archive">Archiver</string>
+    <string name="unarchive">Désarchiver</string>
+    <string name="archived">Archivée</string>
+    <string name="unarchived">Restaurée</string>
+    <string name="export_notes">Exporter MD / TXT</string>
+    <string name="import_notes">Importer MD / TXT</string>
 </resources>

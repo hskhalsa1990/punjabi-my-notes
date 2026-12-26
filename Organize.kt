@@ -169,6 +169,7 @@ fun MainActivity.purge(id: Int) {
     photos(id).forEach { it.delete() }
     audioFile(id).delete()
     historyFile(id).delete()
+    setArchived(id, false)
     setFolder(id, "")
     getSharedPreferences("reminders", 0).edit().remove("$id").apply()
     getSharedPreferences("trashed", 0).edit().remove("$id").apply()

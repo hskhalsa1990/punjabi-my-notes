@@ -10,7 +10,8 @@
         android:id="@+id/card"
         android:background="@drawable/background_layout"
 
-        android:layout_margin="3pt"
+        android:layout_margin="5dp"
+        android:elevation="2dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
@@ -20,11 +21,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Title"
-            android:textColor="@color/colorPrimary"
+            android:textStyle="bold"
             android:textSize="18sp" />
 
         <TextView
- android:paddingLeft="10pt"
+
+            android:paddingTop="6dp"
             android:id="@+id/tvDes"
             android:maxLines="6"
             android:ellipsize="end"
