@@ -37,6 +37,9 @@ class AddNotes : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_notes)
+        secure(false)
+        etDes.typeface = appFont()
+        etTitle.typeface = appFont()
         setTitle(R.string.app_name)
         applySize(getSharedPreferences("app", 0).getFloat("size", 18f))
 

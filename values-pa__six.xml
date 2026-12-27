@@ -1,0 +1,13 @@
+<resources>
+<string name="daily">ਰੋਜ਼ਾਨਾ ਯਾਦ</string>
+<string name="diary">ਡਾਇਰੀ ਲਿਖੋ</string>
+<string name="nitnem">ਨਿਤਨੇਮ ਦਾ ਸਮਾਂ</string>
+<string name="turn_off">ਬੰਦ ਕਰੋ</string>
+<string name="chart">ਖ਼ਰਚੇ ਦਾ ਗ੍ਰਾਫ਼</string>
+<string name="chart_empty">ਖ਼ਰਚੇ ਵਾਲੇ ਨੋਟ ਵਿੱਚ #ਖਰਚਾ ਲਿਖੋ</string>
+<string name="qr">QR ਨਾਲ ਸਾਂਝਾ ਕਰੋ</string>
+<string name="qr_too_long">ਨੋਟ ਖਾਲੀ ਹੈ ਜਾਂ QR ਲਈ ਬਹੁਤ ਲੰਮਾ</string>
+<string name="font">ਅੱਖਰਾਂ ਦਾ ਰੂਪ (Font)</string>
+<string name="font_default">ਸਾਦਾ</string>
+<string name="font_file">ਆਪਣੀ .ttf ਫਾਈਲ ਚੁਣੋ</string>
+</resources>

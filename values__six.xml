@@ -1,0 +1,13 @@
+<resources>
+<string name="daily">Daily reminders</string>
+<string name="diary">Write your diary</string>
+<string name="nitnem">Time for Nitnem</string>
+<string name="turn_off">Turn off</string>
+<string name="chart">Expense chart</string>
+<string name="chart_empty">Add #expense to an expense note</string>
+<string name="qr">Share as QR</string>
+<string name="qr_too_long">Note is empty or too long for a QR</string>
+<string name="font">Font</string>
+<string name="font_default">Default</string>
+<string name="font_file">Choose a .ttf file</string>
+</resources>

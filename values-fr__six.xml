@@ -1,0 +1,13 @@
+<resources>
+<string name="daily">Rappels quotidiens</string>
+<string name="diary">Écrire le journal</string>
+<string name="nitnem">L’heure du Nitnem</string>
+<string name="turn_off">Désactiver</string>
+<string name="chart">Graphique des dépenses</string>
+<string name="chart_empty">Ajoutez #expense à une note de dépenses</string>
+<string name="qr">Partager en QR</string>
+<string name="qr_too_long">Note vide ou trop longue</string>
+<string name="font">Police</string>
+<string name="font_default">Par défaut</string>
+<string name="font_file">Choisir un fichier .ttf</string>
+</resources>

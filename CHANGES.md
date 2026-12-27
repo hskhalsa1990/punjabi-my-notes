@@ -25,3 +25,6 @@
 
 # MyNotes 3.3
 - Clean share, PDF and listen; Undo after swipe; Empty Trash; Quick Settings tile; [[note links]]
+
+# MyNotes 3.4
+- Locked titles encrypted, screenshot protection, daily diary/Nitnem reminders, expense chart, QR share, font choice

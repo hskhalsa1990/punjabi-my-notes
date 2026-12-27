@@ -48,6 +48,7 @@ class MainActivity : AppCompatActivity() {
                 AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        secure(false)
         setTitle(R.string.app_name)
         db = DbManager(this)
         sortByTitle = getPreferences(Context.MODE_PRIVATE).getBoolean("byTitle", false)
@@ -134,6 +135,9 @@ class MainActivity : AppCompatActivity() {
             R.id.restoreFile -> pickBackupFile(false)
             R.id.tags -> pickTag { query = it; loadNotes() }
             R.id.lock -> setPin()
+            R.id.daily -> dailyReminders()
+            R.id.chart -> showChart()
+            R.id.font -> chooseFont()
             R.id.folders -> pickFolder { folder = it; loadNotes() }
             R.id.select -> selectMany()
             R.id.calendar -> showCalendar()
@@ -295,7 +299,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         val ids = if (showTrash) intArrayOf(R.string.restore, R.string.delete)
-        else intArrayOf(if (note.pinned) R.string.unpin else R.string.pin, R.string.color, R.string.share, R.string.checklist, R.string.reminder, R.string.media, R.string.pdf, R.string.total, R.string.move_folder, R.string.lock_note, R.string.history,
+        else intArrayOf(if (note.pinned) R.string.unpin else R.string.pin, R.string.color, R.string.share, R.string.qr, R.string.checklist, R.string.reminder, R.string.media, R.string.pdf, R.string.total, R.string.move_folder, R.string.lock_note, R.string.history,
             if (isArchived(note.nodeID)) R.string.unarchive else R.string.archive)
         AlertDialog.Builder(this)
             .setItems(ids.map { getString(it) }.toTypedArray()) { _, which ->
@@ -304,6 +308,7 @@ class MainActivity : AppCompatActivity() {
                     R.string.delete -> remove(note)
                     R.string.color -> pickColor(note)
                     R.string.share -> share(note)
+                    R.string.qr -> showQr(note)
                     R.string.checklist -> checklist(note)
                     R.string.reminder -> remind(note)
                     R.string.media -> media(note)
@@ -356,6 +361,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == PICK_FONT) {
+            if (resultCode == android.app.Activity.RESULT_OK) data?.data?.let { saveFont(it) }
+            return
+        }
         if (requestCode == TAKE_PHOTO) {
             if (resultCode == RESULT_OK) keepPhoto()
             return
@@ -382,6 +391,7 @@ class MainActivity : AppCompatActivity() {
             val view = convertView ?: layoutInflater.inflate(R.layout.ticcket, parent, false)
             val note = notes[position]
             view.tvTitle.text = highlight(if (note.pinned) "\uD83D\uDCCC " + note.nodeName else note.nodeName, query)
+            view.tvDes.typeface = appFont()
             view.tvDes.text = if (isSecret(note)) "🔒" else highlight(snippet(format(note.nodeDes), query), query)
             // Notes saved by the old version have no date
             view.tvDate.text = if (note.updated == 0L) "" else

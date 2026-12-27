@@ -91,8 +91,9 @@ private fun MainActivity.cryptFiles(id: Int, password: String, lock: Boolean) {
     done.forEach { (temp, file) -> if (!temp.renameTo(file)) throw java.io.IOException(file.name) }
 }
 
-private fun MainActivity.setText(id: Int, text: String) {
+private fun MainActivity.setText(id: Int, text: String, title: String) {
     val v = ContentValues()
+    v.put("Title", title)
     v.put("Description", text)
     db.update(id, v)
     loadNotes()
@@ -107,11 +108,11 @@ fun MainActivity.lockNote(note: Note) {
             else {
                 val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
                 val iv = ByteArray(12).also { SecureRandom().nextBytes(it) }
-                val data = crypt(Cipher.ENCRYPT_MODE, first, salt, iv, note.nodeDes.toByteArray())
+                val data = crypt(Cipher.ENCRYPT_MODE, first, salt, iv, ("\u0001" + note.nodeName + "\u0000" + note.nodeDes).toByteArray())
                 try { cryptFiles(note.nodeID, first, true) }
                 catch (e: Exception) { return@ask toast(R.string.failed) }
                 historyFile(note.nodeID).delete()
-                setText(note.nodeID, "enc:" + Base64.encodeToString(salt + iv + data, Base64.NO_WRAP))
+                setText(note.nodeID, "enc:" + Base64.encodeToString(salt + iv + data, Base64.NO_WRAP), "🔒")
             }
         }
     }
@@ -121,19 +122,27 @@ fun MainActivity.lockNote(note: Note) {
 fun MainActivity.openSecret(note: Note) = ask(R.string.password, true) { password ->
     try {
         val all = Base64.decode(note.nodeDes.substring(4), Base64.NO_WRAP)
-        val plain = String(crypt(Cipher.DECRYPT_MODE, password,
+        val secret = String(crypt(Cipher.DECRYPT_MODE, password,
             all.copyOfRange(0, 16), all.copyOfRange(16, 28), all.copyOfRange(28, all.size)))
-        AlertDialog.Builder(this).setTitle(note.nodeName).setMessage(plain)
+        // Notes locked by older versions have no title inside
+        val inside = secret.startsWith("\u0001")
+        val title = if (inside) secret.substring(1).substringBefore('\u0000') else note.nodeName
+        val plain = if (inside) secret.substringAfter('\u0000') else secret
+        secure(true)
+        val dialog = AlertDialog.Builder(this).setTitle(title).setMessage(plain)
             .setPositiveButton(android.R.string.ok, null)
             .setNeutralButton(R.string.unlock_note) { _, _ ->
                 try {
                     cryptFiles(note.nodeID, password, false)
-                    setText(note.nodeID, plain)
+                    setText(note.nodeID, plain, title)
                 } catch (e: Exception) {
                     toast(R.string.failed)
                 }
             }
-            .show()
+            .create()
+        dialog.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        dialog.setOnDismissListener { secure(false) }
+        dialog.show()
     } catch (e: Exception) {
         toast(R.string.wrong_pin)
     }
